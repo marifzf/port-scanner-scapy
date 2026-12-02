@@ -1,10 +1,13 @@
+import os
+import ipaddress
+
 from scapy.all import conf, L3RawSocket
 
 from syn_scan import syn_scan
 from xmas_scan import xmas_scan
 from udp_scan import udp_scan
 
-conf.L3socket = L3RawSocket
+L3_PADRAO = conf.L3socket
 
 def rodar_scan(nome, funcao, alvo, portas):
     print(f'\n --- {nome} scan ---')
@@ -21,6 +24,23 @@ def menu():
     print('0- sair')
     return input('Opcao: ')
 
+def pedir_ip():
+    while True:
+        alvo = input('Digite o IP do alvo: ')
+        try: 
+            ipaddress.ip_address(alvo)
+            return alvo
+        except ValueError:
+            print('IP invalido. Exemplo: 192.168.0.10\n')
+            continue
+
+def pedir_porta(porta):
+    while True:
+        texto = input(porta).strip()
+        if texto.isdigit() and 1 <= int(texto) <= 65535:
+            return int(texto)
+        print('Porta invalida. Digite um numero de 1 a 65535.\n')
+
 while True:
     opcao = menu()
 
@@ -31,10 +51,21 @@ while True:
     if opcao not in ['1', '2', '3', '4']:
         print('Opcao invalida\n')
         continue
- 
-    alvo = input('Digite o Ip do alvo: ')
-    inicio = int(input('Digite a porta inicial: '))
-    fim = int(input('Digite a porta final: '))
+
+    alvo = pedir_ip()
+
+    if alvo.startswith('127.'):
+        conf.L3socket = L3RawSocket
+    else:
+        conf.L3socket = L3_PADRAO
+
+    inicio = pedir_porta('Digite a porta inicial: ')
+    fim = pedir_porta('Digite a porta final: ')
+
+    while fim < inicio:
+        print('A porta final nao pode ser menor que a inicial.\n')
+        fim = pedir_porta('Digite a porta final: ')
+
     portas = range(inicio, fim + 1)
 
     match opcao:
