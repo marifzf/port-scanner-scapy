@@ -2,7 +2,7 @@ from scapy.all import IP, TCP, ICMP, sr1
 
 def syn_scan(alvo, porta):
     pacote = IP(dst=alvo)/TCP(dport=porta, flags='S')
-    resposta = sr1(pacote, timeout=5, verbose=0)
+    resposta = sr1(pacote, timeout=2, verbose=0)
 
     if resposta is None:
         return 'Filtered'

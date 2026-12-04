@@ -1,4 +1,3 @@
-import os
 import ipaddress
 
 from scapy.all import conf, L3RawSocket
@@ -31,7 +30,7 @@ def pedir_ip():
             ipaddress.ip_address(alvo)
             return alvo
         except ValueError:
-            print('IP invalido. Exemplo: 192.168.0.10\n')
+            print('IP invalido\n')
             continue
 
 def pedir_porta(porta):
