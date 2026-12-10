@@ -1,8 +1,8 @@
 from scapy.all import IP, UDP, ICMP, sr1
 
-def udp_scan(alvo, porta):
+def udp_scan(alvo, porta, timeout=5):
     pacote = IP(dst=alvo)/UDP(dport=porta)
-    resposta = sr1(pacote, timeout=5, verbose=0)
+    resposta = sr1(pacote, timeout=timeout, verbose=0)
 
     if resposta is None:
         return 'Open/Filtered'

@@ -1,82 +1,33 @@
-import ipaddress
-
-from scapy.all import conf, L3RawSocket
-
+import argparse
+from portas import ler_portas
 from syn_scan import syn_scan
-from xmas_scan import xmas_scan
 from udp_scan import udp_scan
+from xmas_scan import xmas_scan
 
-L3_PADRAO = conf.L3socket
-
-def rodar_scan(nome, funcao, alvo, portas):
+def rodar_scan(nome, funcao, alvo, portas, timeout):
     print(f'\n --- {nome} scan ---')
     for porta in portas:
         status = funcao(alvo, porta)
         print(f'Porta {porta}: {status}')
 
-def menu():
-    print('--- selecione o scanner ---')
-    print('1- SYN scan')
-    print('2- XMAS scan')
-    print('3- UDP scan')
-    print('4- Todos os 3')
-    print('0- sair')
-    return input('Opcao: ')
+parser = argparse.ArgumentParser()
 
-def pedir_ip():
-    while True:
-        alvo = input('Digite o IP do alvo: ')
-        try: 
-            ipaddress.ip_address(alvo)
-            return alvo
-        except ValueError:
-            print('IP invalido\n')
-            continue
+parser.add_argument('alvo', help='ip do alvo')
+parser.add_argument('-p', '--portas', type=ler_portas, default='1-65535', help='portas a escanear')
+parser.add_argument('-sS', dest='syn', action='store_true', help='SYN scan')
+parser.add_argument('-sX', dest='xmas', action='store_true', help='XMAS scan')
+parser.add_argument('-sU', dest='udp', action='store_true', help='UDP scan')
+parser.add_argument('-t', '--timeout', type=float, default=2, help='Segundos esperando resposta (padrao: 2)')
 
-def pedir_porta(porta):
-    while True:
-        texto = input(porta).strip()
-        if texto.isdigit() and 1 <= int(texto) <= 65535:
-            return int(texto)
-        print('Porta invalida. Digite um numero de 1 a 65535.\n')
 
-while True:
-    opcao = menu()
+args = parser.parse_args()
 
-    if opcao == '0':
-        print('Saindo...')
-        break
+if not args.syn and not args.xmas and not args.udp:
+    args.syn = True
 
-    if opcao not in ['1', '2', '3', '4']:
-        print('Opcao invalida\n')
-        continue
-
-    alvo = pedir_ip()
-
-    if alvo.startswith('127.'):
-        conf.L3socket = L3RawSocket
-    else:
-        conf.L3socket = L3_PADRAO
-
-    inicio = pedir_porta('Digite a porta inicial: ')
-    fim = pedir_porta('Digite a porta final: ')
-
-    while fim < inicio:
-        print('A porta final nao pode ser menor que a inicial.\n')
-        fim = pedir_porta('Digite a porta final: ')
-
-    portas = range(inicio, fim + 1)
-
-    match opcao:
-        case '1':
-            rodar_scan('SYN', syn_scan, alvo, portas)
-        case '2':
-            rodar_scan('XMAS', xmas_scan, alvo, portas)
-        case '3':
-            rodar_scan('UDP', udp_scan, alvo, portas)
-        case '4':
-            rodar_scan('SYN', syn_scan, alvo, portas)
-            rodar_scan('XMAS', xmas_scan, alvo, portas)
-            rodar_scan('UDP', udp_scan, alvo, portas)
-
-    print()
+if args.syn:
+    rodar_scan('SYN', syn_scan, args.alvo, args.portas, args.timeout)
+if args.xmas:
+    rodar_scan('XMAS', xmas_scan, args.alvo, args.portas, args.timeout)
+if args.udp:
+    rodar_scan('UDP', udp_scan, args.alvo, args.portas, args.timeout)
