@@ -2,7 +2,7 @@ from scapy.all import IP, ICMP, sr1
 
 
 def os_detect (alvo, timeout = 2):
-    resposta = sr1(IP(dst=alvo)/ICMP(), timeout=2, verbose=0)
+    resposta = sr1(IP(dst=alvo)/ICMP(), timeout=timeout, verbose=0, chainCC=True)
 
     if resposta is None:
         return 'Desconhecido (nao respondeu)'
