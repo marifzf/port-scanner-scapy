@@ -1,7 +1,6 @@
-from scapy.all import IP, ICMP, sr 
-
+from scapy.all import IP, ICMP, sr, RandShort
 def ping_sweep (alvos, timeout=2):
-    pacotes = IP(dst=alvos)/ICMP()
+    pacotes = IP(dst=alvos)/ICMP(id=RandShort())
     respondidos, sem_resposta = sr(pacotes, timeout=timeout, verbose=0, chainCC=True)
 
     ativos = []
