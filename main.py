@@ -7,6 +7,7 @@ from syn_scan import syn_scan
 from udp_scan import udp_scan
 from xmas_scan import xmas_scan
 from ping_sweep import ping_sweep
+from os_detect import os_detect
 
 logging.getLogger('scapy.runtime').setLevel(logging.ERROR)
 
@@ -26,6 +27,7 @@ parser.add_argument('-sU', dest='udp', action='store_true', help='UDP scan')
 parser.add_argument('-t', '--timeout', type=float, default=2, help='Segundos esperando resposta (padrao: 2)')
 parser.add_argument('-sn', dest='so_descoberta', action='store_true', help='descobre hosts ativos')
 parser.add_argument('-Pn', dest='sem_descoberta', action='store_true', help='sem ping e escaneia todos os alvos')
+parser.add_argument('-O', dest='os_detect', action='store_true', help='tenta descobrir o sistema operacional')
 
 args = parser.parse_args()
 
@@ -52,3 +54,5 @@ if not args.syn and not args.xmas and not args.udp:
             rodar_scan('XMAS', xmas_scan, alvo, args.portas, args.timeout)
         if args.udp:
             rodar_scan('UDP', udp_scan, alvo, args.portas, args.timeout)
+        if args.os_detect:
+            print(f'Sistema operacional: {os_detect(alvo, args.timeout)}')
