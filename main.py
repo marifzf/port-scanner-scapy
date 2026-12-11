@@ -1,9 +1,14 @@
 import argparse
+import sys
+import logging
 from portas import ler_portas
 from alvos import ler_alvos
 from syn_scan import syn_scan
 from udp_scan import udp_scan
 from xmas_scan import xmas_scan
+from descoberta import descobrir
+
+logging.getLogger('scapy.runtime').setLevel(logging.ERROR)
 
 def rodar_scan(nome, funcao, alvo, portas, timeout):
     print(f'\n --- {nome} scan ---')
@@ -19,14 +24,27 @@ parser.add_argument('-sS', dest='syn', action='store_true', help='SYN scan')
 parser.add_argument('-sX', dest='xmas', action='store_true', help='XMAS scan')
 parser.add_argument('-sU', dest='udp', action='store_true', help='UDP scan')
 parser.add_argument('-t', '--timeout', type=float, default=2, help='Segundos esperando resposta (padrao: 2)')
-
+parser.add_argument('-sn', dest='so_descoberta', action='store_true', help='descobre hosts ativos')
+parser.add_argument('-Pn', dest='sem_descoberta', action='store_true', help='sem ping e escaneia todos os alvos')
 
 args = parser.parse_args()
 
 if not args.syn and not args.xmas and not args.udp:
     args.syn = True
 
-    for alvo in args.alvos:
+    if args.sem_descoberta:
+        ativos = args.alvos
+    else:
+        ativos = descobrir(args.alvos, args.timeout)
+
+    if args.so_descoberta:
+        sys.exit()
+
+    if not ativos:
+        print('Nenhum host ativo')
+        sys.exit()
+
+    for alvo in ativos:
         print(f'Alvo:{alvo}')
         if args.syn:
             rodar_scan('SYN', syn_scan, alvo, args.portas, args.timeout)
