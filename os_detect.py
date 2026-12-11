@@ -15,8 +15,3 @@ def os_detect (alvo, timeout = 2):
         return f'Windows (TTL{ttl})'
     else:
         return f'Equipamento de rede (TTL{ttl})'
-
-if __name__ == '__main__':
-    print(detectar_so('127.0.0.1'))
-    print(detectar_so('192.168.141.1'))
-    print(detectar_so('192.168.141.5'))
