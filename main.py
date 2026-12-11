@@ -6,7 +6,7 @@ from alvos import ler_alvos
 from syn_scan import syn_scan
 from udp_scan import udp_scan
 from xmas_scan import xmas_scan
-from descoberta import descobrir
+from ping_sweep import ping_sweep
 
 logging.getLogger('scapy.runtime').setLevel(logging.ERROR)
 
@@ -35,7 +35,7 @@ if not args.syn and not args.xmas and not args.udp:
     if args.sem_descoberta:
         ativos = args.alvos
     else:
-        ativos = descobrir(args.alvos, args.timeout)
+        ativos = ping_sweep(args.alvos, args.timeout)
 
     if args.so_descoberta:
         sys.exit()

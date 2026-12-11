@@ -30,12 +30,3 @@ def ler_portas (texto):
             portas.append(converter(parte))
 
     return sorted(set(portas))
-
-
-#testes = ['22, 80, 100-105', '8000', '80,80,22', '22, 80', 'abc', '700000', '100-50', '0', '22, , 80']
-
-#for t in testes:
-#    try:
-#        print(repr(t) , '-', ler_portas(t))
-#    except argparse.ArgumentTypeError as erro:
-#        print(repr(t) , '- ERRO: ', erro)
