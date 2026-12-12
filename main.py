@@ -1,4 +1,5 @@
 import argparse
+import os
 import sys
 import logging
 from portas import ler_portas
@@ -31,9 +32,14 @@ parser.add_argument('-O', dest='os_detect', action='store_true', help='tenta des
 
 args = parser.parse_args()
 
+if os.geteuid() != 0:
+    print('Erro: precisa de permissao de root, esecute com sudo')
+    sys.exit()
+    
 if not args.syn and not args.xmas and not args.udp:
     args.syn = True
 
+try:
     if args.sem_descoberta:
         ativos = args.alvos
     else:
@@ -43,11 +49,11 @@ if not args.syn and not args.xmas and not args.udp:
         sys.exit()
 
     if not ativos:
-        print('Nenhum host ativo')
+        print('Nenhum host ativo. Se o alvo bloqueia ping, tente -Pn')
         sys.exit()
 
     for alvo in ativos:
-        print(f'Alvo:{alvo}')
+        print(f'\n========== Alvo: {alvo} ==========')
         if args.syn:
             rodar_scan('SYN', syn_scan, alvo, args.portas, args.timeout)
         if args.xmas:
@@ -56,3 +62,6 @@ if not args.syn and not args.xmas and not args.udp:
             rodar_scan('UDP', udp_scan, alvo, args.portas, args.timeout)
         if args.os_detect:
             print(f'Sistema operacional: {os_detect(alvo, args.timeout)}')
+except KeyboardInterrupt:
+    print('\nScan interrompido pelo usuario.')
+    sys.exit()    
