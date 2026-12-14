@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import logging
+import socket
 from portas import ler_portas
 from alvos import ler_alvos
 from syn_scan import syn_scan
@@ -12,11 +13,21 @@ from os_detect import os_detect
 
 logging.getLogger('scapy.runtime').setLevel(logging.ERROR)
 
+def servico(porta, protocolo):
+    try:
+        return socket.getservbyport(porta,protocolo)
+    except OSError:
+        return 'Desconhecido'
+
 def rodar_scan(nome, funcao, alvo, portas, timeout):
     print(f'\n --- {nome} scan ---')
+    if nome == 'UDP':
+        protocolo = 'udp'
+    else:
+        protocolo = 'tcp'
     for porta in portas:
         status = funcao(alvo, porta, timeout)
-        print(f'Porta {porta}: {status}')
+        print(f'Porta {porta}/{protocolo}: {status} {servico(porta, protocolo)}')
 
 parser = argparse.ArgumentParser()
 
