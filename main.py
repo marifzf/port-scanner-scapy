@@ -64,4 +64,4 @@ try:
             print(f'Sistema operacional: {os_detect(alvo, args.timeout)}')
 except KeyboardInterrupt:
     print('\nScan interrompido pelo usuario.')
-    sys.exit(1)
+    sys.exit()    
