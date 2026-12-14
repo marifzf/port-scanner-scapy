@@ -7,7 +7,7 @@ def ler_alvos(texto):
 
     if '/' in texto:
         try:
-            rede = ipaddress.IPv4Network(texto, strict=False)
+            rede = ipaddress.IPv4Network(texto)
         except ValueError:
             raise argparse.ArgumentTypeError(f'{texto} não é uma rede valida')
         ips = []
